@@ -47,6 +47,7 @@ function calcFx(i, inst) {
         const sgn = dir === 'long' ? -1 : 1;
         sl = i.entry + sgn * dist;
         tp = i.tpPips > 0 ? i.entry - sgn * i.tpPips * inst.pip : NaN;
+        if (sl <= 0 || tp <= 0) warns.push(`Stop-loss or take-profit distance goes below a price of zero. Check the ${inst.unit} and entry price.`);
       }
     }
   }
@@ -99,7 +100,6 @@ function syncMode() {
   document.querySelectorAll('.pm-price').forEach(el => el.hidden = mode !== 'price');
   document.querySelectorAll('.pm-pips').forEach(el => el.hidden = mode !== 'pips');
   document.querySelectorAll('.pm-pct').forEach(el => el.hidden = mode !== 'pct');
-  document.querySelectorAll('.pm-tp').forEach(el => el.hidden = mode === 'pips');
   $('modeHint').textContent = mode === 'pct' ? 'Pick long or short, then enter the stop-loss % from entry.' : mode === 'price'
     ? 'Long or short is detected from where your stop-loss sits.'
     : 'Entry price is optional in this mode.';
@@ -111,12 +111,14 @@ function render() {
     entry: num('entry'), sl: num('sl'), tp: num('tp'), slPips: num('slPips'), tpPips: num('tpPips'),
     rate: num('rate'), mode, side };
   if (mode === 'pct') {
-    // Derive the SL price from entry and % distance, then size as in price mode.
+    // Derive SL and TP prices from entry and % distance, then size as in price mode.
     const pct = num('slPct');
-    i.sl = i.entry > 0 && pct > 0 && pct < 100 ? i.entry * (1 + (side === 'long' ? -1 : 1) * pct / 100) : NaN;
+    const sgn = side === 'long' ? 1 : -1;
+    i.sl = pct < 100 ? pctPrice(i.entry, pct, -sgn) : NaN;
+    i.tp = pctPrice(i.entry, num('tpPct'), sgn);
     i.mode = 'price';
     $('modeHint').textContent = Number.isFinite(i.sl)
-      ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}`
+      ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '')
       : 'Pick long or short, then enter entry price and stop-loss % from entry.';
   }
   const r = calcFx(i, inst);
@@ -154,7 +156,7 @@ persistInputs('forex');
 if (!INSTRUMENTS.some(x => x.s === $('sym').value)) $('sym').value = 'EURUSD';
 loadSpecFields(); syncMode();
 
-['capital', 'risk', 'trades', 'entry', 'sl', 'tp', 'slPct', 'slPips', 'tpPips'].forEach(k => $(k).addEventListener('input', render));
+['capital', 'risk', 'trades', 'entry', 'sl', 'tp', 'slPct', 'tpPct', 'slPips', 'tpPips'].forEach(k => $(k).addEventListener('input', render));
 ['cs', 'pip', 'step'].forEach(k => $(k).addEventListener('input', saveSpec));
 $('rate').addEventListener('input', () => { Store.set('rate:' + specOf($('sym').value).quote, $('rate').value); render(); });
 $('sym').addEventListener('change', () => { loadSpecFields(); render(); });

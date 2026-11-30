@@ -2,12 +2,12 @@
 'use strict';
 
 // Leverage steps: minimum required, then multiples of 5,
-// stopping at maxLev (highest leverage whose rough liquidation is still beyond the stop-loss).
+// stopping at maxLev or 200x (maxLev = highest leverage whose rough liquidation is still beyond the stop-loss).
 function leverageSteps(minLev, maxLev) {
   const steps = [minLev];
   if (maxLev <= minLev) return steps;
   let next = Math.floor(minLev / 5) * 5 + 5;
-  const cap = maxLev;
+  const cap = Math.min(maxLev, Math.max(200, minLev)); // tight stops allow millions of x; listing them freezes the page
   for (; next <= cap; next += 5) steps.push(next);
   if (steps[steps.length - 1] < cap) steps.push(cap);
   return steps;
@@ -57,7 +57,7 @@ function calcCrypto(i) {
   return { errors, warns, dir, maxLev, qty, rawQty, pos, perTradeCap, minLev, levs, loss, profit, rr };
 }
 
-const ids = ['capital', 'risk', 'trades', 'entry', 'sl', 'slPct', 'tp', 'fee', 'qstep'];
+const ids = ['capital', 'risk', 'trades', 'entry', 'sl', 'slPct', 'tp', 'tpPct', 'fee', 'qstep'];
 let slMode = Store.get('cryptoSlMode', 'price');
 let side = Store.get('cryptoSide', 'long');
 const $ = (id) => document.getElementById(id);
@@ -66,12 +66,14 @@ let last = null;
 function render() {
   const i = Object.fromEntries(ids.map(k => [k, num(k)]));
   if (slMode === 'pct') {
-    // Derive the SL price from entry and % distance, on the side chosen.
-    i.sl = i.entry > 0 && i.slPct > 0 && i.slPct < 100 ? i.entry * (1 + (side === 'long' ? -1 : 1) * i.slPct / 100) : NaN;
+    // Derive SL and TP prices from entry and % distance, on the side chosen.
+    const sgn = side === 'long' ? 1 : -1;
+    i.sl = i.slPct < 100 ? pctPrice(i.entry, i.slPct, -sgn) : NaN;
+    i.tp = pctPrice(i.entry, i.tpPct, sgn);
   }
   const r = calcCrypto(i);
   $('slHint').textContent = slMode === 'pct'
-    ? (Number.isFinite(i.sl) ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` : 'Pick long or short, then enter the stop-loss % from entry.')
+    ? (Number.isFinite(i.sl) ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '') : 'Pick long or short, then enter the stop-loss % from entry.')
     : 'Long or short is detected automatically from where your stop-loss sits.';
   last = { i, r };
   $('alerts').innerHTML = r.errors.map(e => `<div class="alert err">${e}</div>`).join('') +
@@ -108,8 +110,8 @@ function syncSlMode() {
   document.querySelectorAll('#slModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === slMode));
   document.querySelectorAll('#sideSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === side));
   $('sideSeg').hidden = slMode !== 'pct';
-  document.querySelector('.sl-price').hidden = slMode !== 'price';
-  document.querySelector('.sl-pct').hidden = slMode !== 'pct';
+  document.querySelectorAll('.sl-price').forEach(el => el.hidden = slMode !== 'price');
+  document.querySelectorAll('.sl-pct').forEach(el => el.hidden = slMode !== 'pct');
 }
 document.querySelectorAll('#slModeSeg button').forEach(b => b.addEventListener('click', () => {
   slMode = b.dataset.m; Store.set('cryptoSlMode', slMode); syncSlMode(); render();

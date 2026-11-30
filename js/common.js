@@ -30,7 +30,7 @@ function initThemeControls() {
 }
 
 const num = (id) => { const v = parseFloat(document.getElementById(id).value); return Number.isFinite(v) ? v : NaN; };
-const decimalsOf = (n) => (String(n).split('.')[1] || '').length;
+const decimalsOf = (n) => { const [m, e = 0] = String(n).split('e'); return Math.min(100, Math.max(0, (m.split('.')[1] || '').length - e)); }; // handles 1e-7
 const floorToStep = (v, step) => step > 0 ? +(Math.floor(v / step + 1e-9) * step).toFixed(decimalsOf(step)) : v;
 
 function fmtUsd(v, d = 2) {
@@ -66,6 +66,9 @@ async function copyText(text) {
     ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied to clipboard');
   }
 }
+
+// Price at pct % from entry; sign +1 = above entry, -1 = below. NaN if unusable.
+const pctPrice = (entry, pct, sign) => entry > 0 && pct > 0 && (sign > 0 || pct < 100) ? entry * (1 + sign * pct / 100) : NaN;
 
 // Visual Entry / SL / TP ladder
 function renderLadder(el, entry, sl, tp) {
