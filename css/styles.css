@@ -166,3 +166,9 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .copy-chip svg { color: var(--muted); }
 .copy-chip:hover { border-color: var(--accent); }
 .copy-chip:active { transform: scale(.98); }
+
+.paste-wrap { position: relative; display: block; }
+.paste-wrap input { padding-right: 60px; }
+.paste-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 500 .75rem var(--font);
+  color: var(--text2); background: none; border: 1px solid var(--card-border); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.paste-btn:hover { color: var(--accent); border-color: var(--accent); }

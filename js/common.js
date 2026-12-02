@@ -107,3 +107,24 @@ function initMobileBar(label, mainId, subIds) {
   new IntersectionObserver(([e]) => bar.classList.toggle('hide', e.isIntersecting), { threshold: 0.05 }).observe(res);
   sync();
 }
+
+// Paste button inside the entry / SL / TP price inputs.
+document.addEventListener('DOMContentLoaded', () => {
+  ['entry', 'sl', 'tp'].forEach(id => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    const wrap = document.createElement('span');
+    wrap.className = 'paste-wrap';
+    input.replaceWith(wrap);
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'paste-btn'; btn.textContent = 'Paste'; btn.title = 'Paste from clipboard';
+    btn.addEventListener('click', async () => {
+      try {
+        const v = parseFloat((await navigator.clipboard.readText()).replace(/[,\s$]/g, ''));
+        if (!Number.isFinite(v)) return toast('Clipboard has no number');
+        input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
+      } catch { toast('Clipboard access denied'); }
+    });
+    wrap.append(input, btn);
+  });
+});
