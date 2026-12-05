@@ -145,6 +145,8 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
   .mbar .v { font: 500 1.25rem var(--mono); color: var(--text); }
   .mbar .v2 { font: 500 .875rem var(--mono); text-align: right; }
   .mbar.hide { opacity: 0; pointer-events: none; }
+  .mbar.empty .v { font: 400 .875rem var(--font); color: var(--muted); }
+  html { scroll-padding-bottom: 104px; } /* keep focused fields above the fixed bar */
 }
 
 /* Leverage table */
@@ -168,7 +170,7 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .copy-chip:active { transform: scale(.98); }
 
 .paste-wrap { position: relative; display: block; }
-.paste-wrap input { padding-right: 60px; }
-.paste-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font: 500 .75rem var(--font);
-  color: var(--text2); background: none; border: 1px solid var(--card-border); border-radius: 6px; padding: 4px 8px; cursor: pointer; }
+.paste-wrap input { padding-right: 44px; }
+.paste-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
+  width: 36px; height: 36px; color: var(--text2); background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .paste-btn:hover { color: var(--accent); border-color: var(--accent); }

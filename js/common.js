@@ -99,8 +99,11 @@ function initMobileBar(label, mainId, subIds) {
   bar.innerHTML = `<div><div class="k">${label}</div><div class="v"></div></div><div class="v2"></div>`;
   document.body.appendChild(bar);
   const sync = () => {
-    bar.querySelector('.v').textContent = document.getElementById(mainId).textContent;
-    bar.querySelector('.v2').innerHTML = subIds.map(([k, id]) => `${k} ${document.getElementById(id).textContent}`).join('<br>');
+    const main = document.getElementById(mainId).textContent;
+    const empty = main === '—';
+    bar.classList.toggle('empty', empty);
+    bar.querySelector('.v').textContent = empty ? 'Enter entry & stop-loss' : main;
+    bar.querySelector('.v2').innerHTML = empty ? '' : subIds.map(([k, id]) => `${k} ${document.getElementById(id).textContent}`).join('<br>');
   };
   new MutationObserver(sync).observe(res, { subtree: true, childList: true, characterData: true });
   bar.addEventListener('click', () => res.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -117,7 +120,8 @@ document.addEventListener('DOMContentLoaded', () => {
     wrap.className = 'paste-wrap';
     input.replaceWith(wrap);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'paste-btn'; btn.textContent = 'Paste'; btn.title = 'Paste from clipboard';
+    btn.type = 'button'; btn.className = 'paste-btn'; btn.title = btn.ariaLabel = 'Paste from clipboard';
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>';
     btn.addEventListener('click', async () => {
       try {
         const v = parseFloat((await navigator.clipboard.readText()).replace(/[,\s$]/g, ''));
