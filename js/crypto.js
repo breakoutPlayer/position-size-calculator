@@ -77,7 +77,7 @@ function render() {
     : 'Long or short is detected automatically from where your stop-loss sits.';
   last = { i, r };
   $('alerts').innerHTML = r.errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
-    (r.warns || []).map(w => `<div class="alert warn">⚠ ${w}</div>`).join('');
+    (r.warns || []).map(w => `<div class="alert warn">${w}</div>`).join('');
   document.querySelectorAll('.copy-chip').forEach(b => b.disabled = r.errors.length > 0);
   if (r.errors.length) {
     ['qty', 'loss', 'profit'].forEach(k => $(k).textContent = '—');

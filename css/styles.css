@@ -8,12 +8,14 @@
   --accent: #17805f; --up: #23835a; --down: #c2414e; --input: #f8f9fa;
   --ring: rgba(23, 128, 95, .28);
   --ease: cubic-bezier(.2, 0, 0, 1);
+  color-scheme: light;
 }
 [data-mode="dark"] {
   --bg: #131518; --card: #1a1d21; --card-border: rgba(232, 235, 240, .08);
   --text: #e8ebf0; --text2: #b4bac4; --muted: #8b929d;
   --accent: #5cc8a2; --up: #5cc493; --down: #ec7a82; --input: #16181c;
   --ring: rgba(92, 200, 162, .32);
+  color-scheme: dark;
 }
 
 /* ===== Base ===== */
@@ -37,11 +39,11 @@ a { color: var(--accent); }
   background: var(--text); color: var(--bg); }
 .tabs { display: flex; gap: 4px; background: var(--input); padding: 4px; border-radius: 12px; border: 1px solid var(--card-border); }
 .tabs a { text-decoration: none; color: var(--muted); padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: .875rem;
-  transition: color .15s var(--ease), background-color .15s var(--ease); }
+  transition: color .15s var(--ease); }
 .tabs a:hover { color: var(--text); }
 .tabs a.active { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
 .theme-ctl { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.icon-btn { background: var(--input); border: 1px solid var(--card-border); color: var(--text2);
+.icon-btn { display: grid; place-items: center; background: var(--input); border: 1px solid var(--card-border); color: var(--text2);
   border-radius: 10px; width: 36px; height: 36px; cursor: pointer; font-size: 1rem;
   transition: color .15s var(--ease); }
 .icon-btn:hover { color: var(--text); }
@@ -71,7 +73,7 @@ select { font-family: var(--font); }
 
 .seg { display: inline-flex; background: var(--input); border: 1px solid var(--card-border); border-radius: 10px; padding: 2px; margin-bottom: 16px; }
 .seg button { background: none; border: 0; color: var(--muted); padding: 6px 12px; border-radius: 8px; font: 500 .875rem var(--font); cursor: pointer;
-  transition: color .15s var(--ease), background-color .15s var(--ease); }
+  transition: color .15s var(--ease); }
 .seg button:hover { color: var(--text); }
 .seg button.on { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
 
@@ -92,7 +94,7 @@ select { font-family: var(--font); }
 .badge.short { background: color-mix(in srgb, var(--down) 14%, transparent); color: var(--down); }
 
 .alert { border-radius: 10px; padding: 12px; font-size: .875rem; margin-bottom: 12px; border: 1px solid; }
-.alert.warn { border-color: color-mix(in srgb, #c98a1c 40%, transparent); background: color-mix(in srgb, #c98a1c 10%, transparent); }
+.alert.warn { border-left-width: 3px; border-color: color-mix(in srgb, #c98a1c 40%, transparent); background: color-mix(in srgb, #c98a1c 10%, transparent); }
 .alert.info { border-color: var(--card-border); color: var(--muted); }
 .alert.err { border-color: color-mix(in srgb, var(--down) 40%, transparent); background: color-mix(in srgb, var(--down) 10%, transparent); }
 
