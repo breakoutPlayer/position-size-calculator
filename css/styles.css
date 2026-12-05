@@ -150,6 +150,8 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
   .mbar.hide { opacity: 0; pointer-events: none; }
   .mbar.empty .v { font: 400 .875rem var(--font); color: var(--muted); }
   html { scroll-padding-bottom: 104px; } /* keep focused fields above the fixed bar */
+  main { padding-bottom: 24px; }
+  footer { padding-bottom: 104px; } /* last line stays readable above the fixed bar */
 }
 
 /* Leverage table */

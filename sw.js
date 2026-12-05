@@ -1,7 +1,7 @@
 /* Offline cache. Bump VERSION when files change; keep ?v= in FILES equal to the HTML script/link tags. */
-const VERSION = 'psc-v24';
-const FILES = ['./', 'index.html', 'forex.html', 'css/styles.css?v=23', 'js/common.js?v=23', 'js/crypto.js?v=23',
-  'js/forex.js?v=23', 'js/instruments.js?v=23', 'js/rates.js?v=23', 'manifest.json', 'icons/icon.svg'];
+const VERSION = 'psc-v25';
+const FILES = ['./', 'index.html', 'forex.html', 'css/styles.css?v=24', 'js/common.js?v=24', 'js/crypto.js?v=24',
+  'js/forex.js?v=24', 'js/instruments.js?v=24', 'js/rates.js?v=24', 'manifest.json', 'icons/icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
