@@ -94,10 +94,17 @@ function render() {
   $('levRows').innerHTML = r.levs.map((l, n) => {
     const isMax = l.lev === r.maxLev && n > 0;
     const cls = l.liqBeforeSl ? 'liq' : n === 0 || isMax ? 'min' : '';
+    const extra = n > 4 && n < r.levs.length - 1 ? ' extra' : ''; // middle rows hide behind "Show all"
     const note = l.liqBeforeSl ? 'liq. before SL' : n === 0 ? (l.lev === r.maxLev ? 'min = max' : 'minimum') : isMax ? 'maximum' : '';
-    return `<tr class="${cls}"><td>${l.lev}x</td><td>${fmtUsd(l.margin)}</td><td>${note}</td></tr>`;
+    return `<tr class="${cls}${extra}"><td>${l.lev}x</td><td>${fmtUsd(l.margin)}</td><td>${note}</td></tr>`;
   }).join('');
+  $('levMore').hidden = r.levs.length <= 6;
 }
+
+$('levMore').addEventListener('click', e => {
+  const open = $('levWrap').classList.toggle('all');
+  e.currentTarget.textContent = open ? 'Show fewer' : 'Show all leverages';
+});
 
 $('copyQty').addEventListener('click', () => {
   if (!last || last.r.errors.length) return toast('Nothing to copy yet');

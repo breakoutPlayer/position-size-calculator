@@ -51,7 +51,7 @@ a { color: var(--accent); }
 /* ===== Layout ===== */
 main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
 .page-head h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; letter-spacing: -.01em; }
-.page-head p { margin: 0 0 24px; color: var(--text2); max-width: 64ch; }
+.page-head p { margin: 0 0 24px; color: var(--text2); max-width: 90ch; }
 .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; align-items: start; }
 @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } .theme-ctl { margin-left: 0; } }
 
@@ -178,3 +178,14 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .paste-btn { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center;
   width: 36px; height: 36px; color: var(--text2); background: none; border: 0; border-radius: 6px; cursor: pointer; }
 .paste-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Unit suffix inside an input */
+.unit-wrap { position: relative; display: block; }
+.unit-wrap input { padding-right: 36px; }
+.sfx { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-family: var(--mono); }
+
+/* Leverage table: middle rows collapsed until "Show all" */
+#levWrap:not(.all) tr.extra { display: none; }
+.lev-more { margin-top: 8px; width: 100%; padding: 10px; border: 1px solid var(--card-border); border-radius: 10px;
+  background: none; color: var(--text2); font: 500 .875rem var(--font); cursor: pointer; }
+.lev-more:hover { color: var(--accent); border-color: var(--accent); }

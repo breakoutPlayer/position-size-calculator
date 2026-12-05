@@ -1,5 +1,5 @@
 /* Offline cache. Bump VERSION when files change. */
-const VERSION = 'psc-v22';
+const VERSION = 'psc-v23';
 const FILES = ['./', 'index.html', 'forex.html', 'css/styles.css?v=20', 'js/common.js?v=20', 'js/crypto.js?v=20',
   'js/forex.js?v=20', 'js/instruments.js?v=20', 'js/rates.js?v=20', 'manifest.json', 'icons/icon.svg'];
 

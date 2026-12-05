@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=22">
-<script src="js/common.js?v=22"></script>
+<link rel="stylesheet" href="css/styles.css?v=23">
+<script src="js/common.js?v=23"></script>
 </head>
 <body>
 <nav class="nav">
@@ -32,7 +32,7 @@
         <h2>Account</h2>
         <div class="fields">
           <label>Capital (USDT)<input id="capital" type="number" min="0" step="any" value="1000" data-save></label>
-          <label>Risk %<input id="risk" type="number" min="0" step="any" value="2" data-save></label>
+          <label>Risk<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx">%</span></span></label>
           <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" data-save></label>
         </div>
         <p class="hint">Risk per trade = capital × risk % ÷ number of trades.</p>
@@ -71,12 +71,12 @@
           <div class="stat"><div class="k">Profit at TP</div><div class="v up" id="profit">—</div><div class="s" id="rr"></div></div>
         </div>
         <div id="levWrap" hidden><h2 style="margin-top:1.25rem">Leverage &amp; margin</h2>
-        <table class="levtable"><thead><tr><th>Leverage</th><th>Margin</th><th></th></tr></thead><tbody id="levRows"></tbody></table></div>
+        <table class="levtable"><thead><tr><th>Leverage</th><th>Margin</th><th></th></tr></thead><tbody id="levRows"></tbody></table><button type="button" id="levMore" class="lev-more" hidden>Show all leverages</button></div>
       </div>
     </section>
   </div>
 </main>
 <footer>Estimates only. Exchange fees, funding and slippage can change real results. Not financial advice.</footer>
-<script src="js/crypto.js?v=22"></script>
+<script src="js/crypto.js?v=23"></script>
 </body>
 </html>
