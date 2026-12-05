@@ -123,8 +123,9 @@ function render() {
   }
   const r = calcFx(i, inst);
   last = { i, r, inst };
-  $('alerts').innerHTML = r.errors.map(e => `<div class="alert err">${e}</div>`).join('') +
+  $('alerts').innerHTML = r.errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
     (r.warns || []).map(w => `<div class="alert warn">⚠ ${w}</div>`).join('');
+  document.querySelectorAll('.copy-chip').forEach(b => b.disabled = r.errors.length > 0);
   const q = quoteToUsd(inst, i.entry, i.rate);
   $('rateInfo').textContent = inst.quote === 'USD' ? 'USD-quoted: no conversion needed.'
     : `1 ${inst.quote} = ${Number.isFinite(q.v) ? fmtNum(q.v, 6) : '?'} USD — ${q.src}`;

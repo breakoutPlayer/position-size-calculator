@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=20">
-<script src="js/common.js?v=20"></script>
+<link rel="stylesheet" href="css/styles.css?v=21">
+<script src="js/common.js?v=21"></script>
 </head>
 <body>
 <nav class="nav">
@@ -70,13 +70,13 @@
           <div class="stat"><div class="k">Loss at SL</div><div class="v down" id="loss">—</div><div class="s">incl. fees</div></div>
           <div class="stat"><div class="k">Profit at TP</div><div class="v up" id="profit">—</div><div class="s" id="rr"></div></div>
         </div>
-        <h2 style="margin-top:1.25rem">Leverage &amp; margin</h2>
-        <table class="levtable"><thead><tr><th>Leverage</th><th>Margin</th><th></th></tr></thead><tbody id="levRows"></tbody></table>
+        <div id="levWrap" hidden><h2 style="margin-top:1.25rem">Leverage &amp; margin</h2>
+        <table class="levtable"><thead><tr><th>Leverage</th><th>Margin</th><th></th></tr></thead><tbody id="levRows"></tbody></table></div>
       </div>
     </section>
   </div>
 </main>
 <footer>Estimates only. Exchange fees, funding and slippage can change real results. Not financial advice.</footer>
-<script src="js/crypto.js?v=20"></script>
+<script src="js/crypto.js?v=21"></script>
 </body>
 </html>

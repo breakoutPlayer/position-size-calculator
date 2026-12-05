@@ -93,6 +93,7 @@ select { font-family: var(--font); }
 
 .alert { border-radius: 10px; padding: 12px; font-size: .875rem; margin-bottom: 12px; border: 1px solid; }
 .alert.warn { border-color: color-mix(in srgb, #c98a1c 40%, transparent); background: color-mix(in srgb, #c98a1c 10%, transparent); }
+.alert.info { border-color: var(--card-border); color: var(--muted); }
 .alert.err { border-color: color-mix(in srgb, var(--down) 40%, transparent); background: color-mix(in srgb, var(--down) 10%, transparent); }
 
 /* Risk ladder */
@@ -166,6 +167,7 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
   border: 1px solid var(--card-border); background: var(--card); color: var(--text);
   transition: border-color .15s var(--ease), transform .1s var(--ease); }
 .copy-chip svg { color: var(--muted); }
+.copy-chip:disabled { opacity: .4; cursor: default; pointer-events: none; }
 .copy-chip:hover { border-color: var(--accent); }
 .copy-chip:active { transform: scale(.98); }
 

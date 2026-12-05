@@ -76,11 +76,12 @@ function render() {
     ? (Number.isFinite(i.sl) ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '') : 'Pick long or short, then enter the stop-loss % from entry.')
     : 'Long or short is detected automatically from where your stop-loss sits.';
   last = { i, r };
-  $('alerts').innerHTML = r.errors.map(e => `<div class="alert err">${e}</div>`).join('') +
+  $('alerts').innerHTML = r.errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
     (r.warns || []).map(w => `<div class="alert warn">⚠ ${w}</div>`).join('');
+  document.querySelectorAll('.copy-chip').forEach(b => b.disabled = r.errors.length > 0);
   if (r.errors.length) {
     ['qty', 'loss', 'profit'].forEach(k => $(k).textContent = '—');
-    $('qtySub').textContent = ''; $('rr').textContent = ''; $('dir').innerHTML = ''; $('levRows').innerHTML = '';
+    $('qtySub').textContent = ''; $('rr').textContent = ''; $('dir').innerHTML = ''; $('levRows').innerHTML = ''; $('levWrap').hidden = true;
     return;
   }
   $('dir').innerHTML = `<span class="badge ${r.dir}">${r.dir.toUpperCase()}</span>`;
@@ -89,6 +90,7 @@ function render() {
   $('loss').textContent = '-' + fmtUsd(r.loss);
   $('profit').textContent = Number.isFinite(r.profit) ? '+' + fmtUsd(r.profit) : '—';
   $('rr').textContent = Number.isFinite(r.rr) ? `R:R 1 : ${fmtNum(r.rr, 2)}` : 'add a TP';
+  $('levWrap').hidden = false;
   $('levRows').innerHTML = r.levs.map((l, n) => {
     const isMax = l.lev === r.maxLev && n > 0;
     const cls = l.liqBeforeSl ? 'liq' : n === 0 || isMax ? 'min' : '';
