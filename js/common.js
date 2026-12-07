@@ -67,12 +67,19 @@ async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
   catch {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
-    ta.select(); document.execCommand('copy'); ta.remove(); toast('Copied to clipboard');
+    ta.select(); const ok = document.execCommand('copy'); ta.remove(); toast(ok ? 'Copied to clipboard' : 'Copy failed');
   }
 }
 
 // Price at pct % from entry; sign +1 = above entry, -1 = below. NaN if unusable.
 const pctPrice = (entry, pct, sign) => entry > 0 && pct > 0 && (sign > 0 || pct < 100) ? entry * (1 + sign * pct / 100) : NaN;
+
+// Commas are accepted only as thousands separators: "1,0850" is rejected, not read as 10850.
+function parsePrice(text) {
+  const t = text.replace(/[\s$]/g, '');
+  if (t.includes(',') && !/^[1-9]\d{0,2}(,\d{3})+(?![\d,])/.test(t)) return NaN;
+  return parseFloat(t.replace(/,/g, ''));
+}
 
 // Visual Entry / SL / TP ladder
 function renderLadder(el, entry, sl, tp) {
@@ -128,8 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>';
     btn.addEventListener('click', async () => {
       try {
-        const v = parseFloat((await navigator.clipboard.readText()).replace(/[,\s$]/g, ''));
-        if (!Number.isFinite(v)) return toast('Clipboard has no number');
+        const v = parsePrice(await navigator.clipboard.readText());
+        if (!Number.isFinite(v)) return toast('Could not read a number from the clipboard');
         input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
       } catch { toast('Clipboard access denied'); }
     });

@@ -56,6 +56,8 @@ function calcFx(i, inst) {
     errors.push(`Need ${inst.quote}→USD rate: ${inst.type === 'fx' && inst.base === 'USD' ? 'enter the entry price, or ' : ''}set it in Instrument settings (live rates unavailable).`);
   if (errors.length) return { errors, warns };
 
+  if (q.src === 'manual override') warns.push(`Using your saved ${inst.quote}→USD rate ${q.v}, not the live rate. Clear it in Instrument settings to go live.`);
+
   const riskUsd = i.capital * i.risk / 100 / i.trades;
   const lossPerLot = dist * inst.cs * q.v;
   const rawLots = riskUsd / lossPerLot;
@@ -139,7 +141,7 @@ function render() {
     return;
   }
   $('dir').innerHTML = `<span class="badge ${r.dir}">${r.dir.toUpperCase()}</span>`;
-  $('lots').textContent = fmtNum(r.lots, 2);
+  $('lots').textContent = fmtNum(r.lots, decimalsOf(inst.step));
   $('lotsSub').textContent = `SL ${fmtNum(r.dist / inst.pip, 1)} ${inst.unit}`;
   $('loss').textContent = '-' + fmtUsd(r.loss);
   $('lossSub').textContent = `${fmtNum(r.loss / i.capital * 100, 2)}% of balance`;
@@ -162,7 +164,11 @@ loadSpecFields(); syncMode();
 $('rate').addEventListener('input', () => { Store.set('rate:' + specOf($('sym').value).quote, $('rate').value); render(); });
 $('sym').addEventListener('change', () => { loadSpecFields(); render(); });
 $('resetSpec').addEventListener('click', () => { localStorage.removeItem('psc:spec:' + $('sym').value); loadSpecFields(); render(); toast('Defaults restored'); });
-$('refreshRates').addEventListener('click', async () => { rates = await loadRates(true); render(); toast(rates ? 'Rates updated' : 'Rates unavailable'); });
+$('refreshRates').addEventListener('click', async () => {
+  const before = rates && rates.fetched;
+  rates = await loadRates(true); render();
+  toast(!rates ? 'Rates unavailable' : rates.fetched !== before ? 'Rates updated' : `Could not refresh, using rates from ${rates.date}`);
+});
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; Store.set('fxMode', mode); syncMode(); render(); }));
 document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => { side = b.dataset.d; Store.set('fxSide', side); syncMode(); render(); }));
 

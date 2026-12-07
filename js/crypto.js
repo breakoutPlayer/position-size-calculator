@@ -1,6 +1,10 @@
 /* Crypto futures position sizing. */
 'use strict';
 
+// Maintenance margin: the exchange liquidates this much before the margin is used up.
+// shortcut: one flat 0.5% rate, large positions have higher tiers; add an input if that matters.
+const MMR = 0.005;
+
 // Leverage steps: minimum required, then multiples of 5,
 // stopping at maxLev or 200x (maxLev = highest leverage whose rough liquidation is still beyond the stop-loss).
 function leverageSteps(minLev, maxLev) {
@@ -46,11 +50,11 @@ function calcCrypto(i) {
     rr = Math.abs(i.tp - i.entry) / dist;
   }
   const minLev = Math.max(1, Math.ceil(pos / perTradeCap - 1e-9));
-  // Rough isolated-margin liquidation: price moves ~1/leverage against you.
-  const maxLev = Math.max(1, Math.ceil(i.entry / dist - 1e-9) - 1); // above this, liquidation hits before SL
+  // Rough isolated-margin liquidation: price moves ~(1/leverage - MMR) against you.
+  const maxLev = Math.max(1, Math.ceil(1 / (dist / i.entry + MMR) - 1e-9) - 1); // above this, liquidation hits before SL
   if (minLev > maxLev) warns.push(`Needs at least ${minLev}x, but above ${maxLev}x you'd likely be liquidated before your stop-loss. Widen the stop, lower risk, or reduce trades.`);
   const levs = leverageSteps(minLev, maxLev).map(lev => {
-    const liq = dir === 'long' ? i.entry * (1 - 1 / lev) : i.entry * (1 + 1 / lev);
+    const liq = dir === 'long' ? i.entry * (1 - 1 / lev + MMR) : i.entry * (1 + 1 / lev - MMR);
     return { lev, margin: pos / lev, liqBeforeSl: dir === 'long' ? liq >= i.sl : liq <= i.sl };
   });
 
