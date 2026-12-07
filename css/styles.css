@@ -163,7 +163,6 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .levtable tr.min td { color: var(--accent); font-weight: 500; background: color-mix(in srgb, var(--accent) 8%, transparent); border-top-color: transparent; }
 .levtable tr.min td:first-child { border-radius: 8px 0 0 8px; } .levtable tr.min td:last-child { border-radius: 0 8px 8px 0; color: var(--accent); }
 .levtable tr.min + tr td { border-top-color: transparent; }
-.levtable tr.liq td { color: var(--down); }
 
 /* Copy buttons inside the main result */
 .copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }

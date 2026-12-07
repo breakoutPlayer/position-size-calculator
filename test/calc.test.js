@@ -20,8 +20,8 @@ const c = crypto('calcCrypto({ capital: 1000, risk: 2, trades: 1, entry: 100, sl
 assert.strictEqual(c.qty, 20);
 assert.strictEqual(c.loss, 20);
 assert.strictEqual(c.profit, 40);
-assert.strictEqual(c.maxLev, 66); // 1/66 - 0.5% = 1.015% away, beyond the 1% stop
-assert(c.levs.every(l => l.liqBeforeSl === l.lev > c.maxLev));
+assert.strictEqual(c.minLev, 2);
+assert.strictEqual(c.levs[c.levs.length - 1].lev, 200);
 
 assert.strictEqual(crypto('floorToStep(0.0159, 0.001)'), 0.015);
 assert.strictEqual(crypto('parsePrice("$65,000.5")'), 65000.5);

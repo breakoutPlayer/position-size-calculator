@@ -1,19 +1,11 @@
 /* Crypto futures position sizing. */
 'use strict';
 
-// Maintenance margin: the exchange liquidates this much before the margin is used up.
-// shortcut: one flat 0.5% rate, large positions have higher tiers; add an input if that matters.
-const MMR = 0.005;
-
-// Leverage steps: minimum required, then multiples of 5,
-// stopping at maxLev or 200x (maxLev = highest leverage whose rough liquidation is still beyond the stop-loss).
-function leverageSteps(minLev, maxLev) {
+// Leverage steps: minimum required, then multiples of 5 up to 200x.
+// No liquidation estimate: it assumes cross margin, where the whole balance backs the trade.
+function leverageSteps(minLev) {
   const steps = [minLev];
-  if (maxLev <= minLev) return steps;
-  let next = Math.floor(minLev / 5) * 5 + 5;
-  const cap = Math.min(maxLev, Math.max(200, minLev)); // tight stops allow millions of x; listing them freezes the page
-  for (; next <= cap; next += 5) steps.push(next);
-  if (steps[steps.length - 1] < cap) steps.push(cap);
+  for (let next = Math.floor(minLev / 5) * 5 + 5; next <= 200; next += 5) steps.push(next);
   return steps;
 }
 
@@ -50,15 +42,9 @@ function calcCrypto(i) {
     rr = Math.abs(i.tp - i.entry) / dist;
   }
   const minLev = Math.max(1, Math.ceil(pos / perTradeCap - 1e-9));
-  // Rough isolated-margin liquidation: price moves ~(1/leverage - MMR) against you.
-  const maxLev = Math.max(1, Math.ceil(1 / (dist / i.entry + MMR) - 1e-9) - 1); // above this, liquidation hits before SL
-  if (minLev > maxLev) warns.push(`Needs at least ${minLev}x, but above ${maxLev}x you'd likely be liquidated before your stop-loss. Widen the stop, lower risk, or reduce trades.`);
-  const levs = leverageSteps(minLev, maxLev).map(lev => {
-    const liq = dir === 'long' ? i.entry * (1 - 1 / lev + MMR) : i.entry * (1 + 1 / lev - MMR);
-    return { lev, margin: pos / lev, liqBeforeSl: dir === 'long' ? liq >= i.sl : liq <= i.sl };
-  });
+  const levs = leverageSteps(minLev).map(lev => ({ lev, margin: pos / lev }));
 
-  return { errors, warns, dir, maxLev, qty, rawQty, pos, perTradeCap, minLev, levs, loss, profit, rr };
+  return { errors, warns, dir, qty, rawQty, pos, perTradeCap, minLev, levs, loss, profit, rr };
 }
 
 const ids = ['capital', 'risk', 'trades', 'entry', 'sl', 'slPct', 'tp', 'tpPct', 'fee', 'qstep'];
@@ -96,11 +82,8 @@ function render() {
   $('rr').textContent = Number.isFinite(r.rr) ? `R:R 1 : ${fmtNum(r.rr, 2)}` : 'add a TP';
   $('levWrap').hidden = false;
   $('levRows').innerHTML = r.levs.map((l, n) => {
-    const isMax = l.lev === r.maxLev && n > 0;
-    const cls = l.liqBeforeSl ? 'liq' : n === 0 || isMax ? 'min' : '';
     const extra = n > 4 && n < r.levs.length - 1 ? ' extra' : ''; // middle rows hide behind "Show all"
-    const note = l.liqBeforeSl ? 'liq. before SL' : n === 0 ? (l.lev === r.maxLev ? 'min = max' : 'minimum') : isMax ? 'maximum' : '';
-    return `<tr class="${cls}${extra}"><td>${l.lev}x</td><td>${fmtUsd(l.margin)}</td><td>${note}</td></tr>`;
+    return `<tr class="${n === 0 ? 'min' : ''}${extra}"><td>${l.lev}x</td><td>${fmtUsd(l.margin)}</td><td>${n === 0 ? 'minimum' : ''}</td></tr>`;
   }).join('');
   $('levMore').hidden = r.levs.length <= 6;
 }
