@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=27">
-<script src="js/common.js?v=27"></script>
+<link rel="stylesheet" href="css/styles.css?v=28">
+<script src="js/common.js?v=28"></script>
 </head>
 <body>
 <nav class="nav">
@@ -30,11 +30,11 @@
     <section>
       <div class="card">
         <h2>Account</h2>
-        <div class="fields">
+        <div class="fields pair">
           <label>Capital (USDT)<input id="capital" type="number" min="0" step="any" value="1000" data-save></label>
-          <label>Risk<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx">%</span></span></label>
-          <label>Risk ($)<input id="riskUsd" type="number" min="0" step="any"></label>
           <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" data-save></label>
+          <label>Risk (%)<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx">%</span></span></label>
+          <label>Risk ($)<input id="riskUsd" type="number" min="0" step="any"></label>
         </div>
         <p class="hint">Risk per trade = capital × risk % ÷ number of trades.</p>
       </div>
@@ -42,7 +42,7 @@
         <h2>Trade</h2>
         <div class="seg" id="slModeSeg"><button data-m="price" class="on">SL as price</button><button data-m="pct">% from entry</button></div>
         <div class="seg" id="sideSeg" hidden><button data-d="long" class="on">Buy / Long</button><button data-d="short">Sell / Short</button></div>
-        <div class="fields">
+        <div class="fields pair trade">
           <label>Entry price<input id="entry" type="number" min="0" step="any" placeholder="65000" data-save></label>
           <label class="sl-price">Stop-loss price<input id="sl" type="number" min="0" step="any" placeholder="64000" data-save></label>
           <label class="sl-pct" hidden>Stop-loss %<input id="slPct" type="number" min="0" step="any" placeholder="1.5" data-save></label>
@@ -78,6 +78,6 @@
   </div>
 </main>
 <footer>Estimates only. Exchange fees, funding and slippage can change real results. Not financial advice.</footer>
-<script src="js/crypto.js?v=27"></script>
+<script src="js/crypto.js?v=28"></script>
 </body>
 </html>

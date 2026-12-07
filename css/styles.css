@@ -190,3 +190,8 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .lev-more { margin-top: 8px; width: 100%; padding: 10px; border: 1px solid var(--card-border); border-radius: 10px;
   background: none; color: var(--text2); font: 500 .875rem var(--font); cursor: pointer; }
 .lev-more:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Related inputs sit side by side: capital|trades, risk %|$, entry on its own row, then SL|TP */
+.fields.pair { grid-template-columns: 1fr 1fr; align-items: end; }
+.trade > label:first-child { grid-column: 1 / -1; }
+.seg + .seg { margin-left: 8px; }
