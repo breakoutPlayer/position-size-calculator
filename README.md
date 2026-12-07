@@ -10,6 +10,7 @@ Free, static position sizing site (plain HTML/CSS/JS, no build) hosted on GitHub
 
 ## Features
 - One calm theme with a light/dark toggle (default: follows your system)
+- Type risk as % or $
 - Remembers your inputs, one-tap copy of qty, $ position (crypto) or lots (forex)
 - Lots/qty rounded down to step, showing actual risk after rounding
 - Live FX rates from [Frankfurter](https://frankfurter.dev) (free, no key) with manual override

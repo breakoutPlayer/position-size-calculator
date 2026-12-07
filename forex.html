@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=26">
-<script src="js/common.js?v=26"></script>
+<link rel="stylesheet" href="css/styles.css?v=27">
+<script src="js/common.js?v=27"></script>
 </head>
 <body>
 <nav class="nav">
@@ -33,6 +33,7 @@
         <div class="fields">
           <label>Balance (USD)<input id="capital" type="number" min="0" step="any" value="10000" data-save></label>
           <label>Risk<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="1" data-save><span class="sfx">%</span></span></label>
+          <label>Risk ($)<input id="riskUsd" type="number" min="0" step="any"></label>
           <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" data-save></label>
         </div>
         <p class="hint">Risk per trade = balance × risk % ÷ number of trades.</p>
@@ -83,8 +84,8 @@
   </div>
 </main>
 <footer>Estimates only. Spreads, commissions, swaps and broker specs change real results. Not financial advice.</footer>
-<script src="js/instruments.js?v=26"></script>
-<script src="js/rates.js?v=26"></script>
-<script src="js/forex.js?v=26"></script>
+<script src="js/instruments.js?v=27"></script>
+<script src="js/rates.js?v=27"></script>
+<script src="js/forex.js?v=27"></script>
 </body>
 </html>

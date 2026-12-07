@@ -122,6 +122,21 @@ function initMobileBar(label, mainId, subIds) {
   sync();
 }
 
+// Risk $ is another way to type Risk %: only the % is saved and calculated.
+document.addEventListener('DOMContentLoaded', () => {
+  const [capital, risk, usd] = ['capital', 'risk', 'riskUsd'].map(id => document.getElementById(id));
+  if (!usd) return;
+  const show = () => { const v = num('capital') * num('risk') / 100; usd.value = Number.isFinite(v) ? +v.toFixed(2) : ''; };
+  capital.addEventListener('input', show);
+  risk.addEventListener('input', () => { if (document.activeElement !== usd) show(); });
+  usd.addEventListener('input', () => {
+    const pct = num('riskUsd') / num('capital') * 100;
+    risk.value = Number.isFinite(pct) ? +pct.toFixed(8) : '';
+    risk.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  show();
+});
+
 // Paste button inside the entry / SL / TP price inputs.
 document.addEventListener('DOMContentLoaded', () => {
   ['entry', 'sl', 'tp'].forEach(id => {
