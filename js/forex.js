@@ -18,7 +18,7 @@ function quoteToUsd(inst, entry, override) {
   if (override > 0) return { v: override, src: 'manual override' };
   if (inst.type === 'fx' && inst.base === 'USD' && entry > 0) return { v: 1 / entry, src: 'from entry price' };
   const v = toUsd(inst.quote, rates);
-  return { v, src: Number.isFinite(v) ? `live rate${rates && rates.date ? ' (' + rates.date + ')' : ''}` : 'unavailable' };
+  return { v, src: Number.isFinite(v) ? `daily reference rate${rates && rates.date ? ' (' + rates.date + ')' : ''}` : 'unavailable' };
 }
 
 // Pure calculation
@@ -30,13 +30,15 @@ function calcFx(i, inst) {
   if (!(inst.cs > 0) || !(inst.pip > 0) || !(inst.step > 0)) errors.push('Contract size, pip size and lot step must be above zero.');
 
   let dir, dist, sl = i.sl, tp = i.tp;
+  if (i.risk > 100) warns.push('Risk is above 100% of your balance.');
   if (i.mode === 'price') {
-    if (!(i.entry > 0) || !(i.sl > 0)) errors.push('Enter entry and stop-loss prices.');
-    else if (i.entry === i.sl) errors.push('Entry and stop-loss cannot be equal.');
+    if (i.entry <= 0 || i.sl <= 0) errors.push('Entry and stop-loss must be above zero.');
+    else if (!(i.entry > 0 && i.sl > 0)) errors.push('Enter entry and stop-loss prices.');
+    else if (i.entry === i.sl) errors.push('Entry and stop-loss are equal. Change the stop-loss price.');
     else {
       dir = i.sl < i.entry ? 'long' : 'short';
       dist = Math.abs(i.entry - i.sl);
-      if (tp > 0 && (dir === 'long' ? tp <= i.entry : tp >= i.entry)) { warns.push(`Take-profit is on the wrong side of entry for a ${dir}.`); tp = NaN; }
+      if (tp > 0 && (dir === 'long' ? tp <= i.entry : tp >= i.entry)) { warns.push(`Take-profit is on the wrong side of entry for a ${dir}. Move it ${dir === 'long' ? 'above' : 'below'} the entry price.`); tp = NaN; }
     }
   } else {
     dir = i.side;
@@ -47,22 +49,22 @@ function calcFx(i, inst) {
         const sgn = dir === 'long' ? -1 : 1;
         sl = i.entry + sgn * dist;
         tp = i.tpPips > 0 ? i.entry - sgn * i.tpPips * inst.pip : NaN;
-        if (sl <= 0 || tp <= 0) warns.push(`Stop-loss or take-profit distance goes below a price of zero. Check the ${inst.unit} and entry price.`);
+        if (sl <= 0 || tp <= 0) warns.push(`Stop-loss or take-profit distance would put the price at or below zero. Check the ${inst.unit} and entry price.`);
       }
     }
   }
   const q = quoteToUsd(inst, i.entry, i.rate);
   if (!errors.length && !Number.isFinite(q.v))
-    errors.push(`Need ${inst.quote}→USD rate: ${inst.type === 'fx' && inst.base === 'USD' ? 'enter the entry price, or ' : ''}set it in Instrument settings (live rates unavailable).`);
+    errors.push(`No ${inst.quote}→USD rate. Open "Instrument settings & FX rate" and enter "1 ${inst.quote} in USD", or press Refresh exchange rates.${inst.type === 'fx' && inst.base === 'USD' ? ' You can also enter an entry price.' : ''}`);
   if (errors.length) return { errors, warns };
 
-  if (q.src === 'manual override') warns.push(`Using your saved ${inst.quote}→USD rate ${q.v}, not the live rate. Clear it in Instrument settings to go live.`);
+  if (q.src === 'manual override') warns.push(`Using your saved ${inst.quote}→USD rate ${q.v}, not the daily reference rate. Clear the field in "Instrument settings & FX rate" to use the reference rate.`);
 
   const riskUsd = i.capital * i.risk / 100 / i.trades;
   const lossPerLot = dist * inst.cs * q.v;
   const rawLots = riskUsd / lossPerLot;
   const lots = floorToStep(rawLots, inst.step);
-  if (lots <= 0) warns.push(`Calculated size ${fmtNum(rawLots, 4)} lots is below the lot step ${inst.step}. Risk is too small for this stop.`);
+  if (lots <= 0) warns.push(`Calculated size ${fmtNum(rawLots, 4)} lots is below the lot step ${inst.step}. Increase risk % or use a tighter stop-loss.`);
   const loss = lots * lossPerLot;
   const tpDist = i.mode === 'price' ? (tp > 0 ? Math.abs(tp - i.entry) : NaN) : (i.tpPips > 0 ? i.tpPips * inst.pip : NaN);
   const profit = lots * tpDist * inst.cs * q.v;
@@ -96,13 +98,13 @@ function saveSpec() {
 }
 
 function syncMode() {
-  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
-  document.querySelectorAll('#dirSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === side));
+  document.querySelectorAll('#modeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.setAttribute('aria-pressed', b.dataset.m === mode); });
+  document.querySelectorAll('#dirSeg button').forEach(b => { b.classList.toggle('on', b.dataset.d === side); b.setAttribute('aria-pressed', b.dataset.d === side); });
   $('dirSeg').hidden = mode === 'price';
   document.querySelectorAll('.pm-price').forEach(el => el.hidden = mode !== 'price');
   document.querySelectorAll('.pm-pips').forEach(el => el.hidden = mode !== 'pips');
   document.querySelectorAll('.pm-pct').forEach(el => el.hidden = mode !== 'pct');
-  $('modeHint').textContent = mode === 'pct' ? 'Pick long or short, then enter the stop-loss % from entry.' : mode === 'price'
+  $('modeHint').textContent = mode === 'pct' ? 'Pick long or short, then enter the entry price and stop-loss % from entry.' : mode === 'price'
     ? 'Long or short is detected from where your stop-loss sits.'
     : 'Entry price is optional in this mode.';
 }
@@ -121,12 +123,15 @@ function render() {
     i.mode = 'price';
     $('modeHint').textContent = Number.isFinite(i.sl)
       ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '')
-      : 'Pick long or short, then enter entry price and stop-loss % from entry.';
+      : 'Pick long or short, then enter the entry price and stop-loss % from entry.';
   }
   const r = calcFx(i, inst);
+  if (mode === 'pct') r.errors = r.errors.map(e => e === 'Enter entry and stop-loss prices.' ? 'Enter an entry price and a stop-loss % above 0 and below 100.' : e);
+  markInvalid({ capital: !(i.capital > 0), risk: !(i.risk > 0), trades: !(i.trades >= 1),
+    entry: filledNotPositive('entry'), sl: filledNotPositive('sl'), slPips: filledNotPositive('slPips'),
+    slPct: filledNotPositive('slPct') || num('slPct') >= 100 });
   last = { i, r, inst };
-  $('alerts').innerHTML = r.errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
-    (r.warns || []).map(w => `<div class="alert warn">${w}</div>`).join('');
+  setAlerts(r.errors, r.warns);
   document.querySelectorAll('.copy-chip').forEach(b => b.disabled = r.errors.length > 0);
   const q = quoteToUsd(inst, i.entry, i.rate);
   $('rateInfo').textContent = inst.quote === 'USD' ? 'USD-quoted: no conversion needed.'
@@ -146,7 +151,7 @@ function render() {
   $('loss').textContent = '-' + fmtUsd(r.loss);
   $('lossSub').textContent = `${fmtNum(r.loss / i.capital * 100, 2)}% of balance`;
   $('profit').textContent = Number.isFinite(r.profit) ? '+' + fmtUsd(r.profit) : '—';
-  $('rr').textContent = Number.isFinite(r.rr) ? `R:R 1 : ${fmtNum(r.rr, 2)}` : 'add a TP';
+  $('rr').textContent = Number.isFinite(r.rr) ? `R:R 1 : ${fmtNum(r.rr, 2)}` : 'Enter a valid take-profit for R:R';
 }
 
 $('copyLots').addEventListener('click', () => {
@@ -162,12 +167,16 @@ loadSpecFields(); syncMode();
 ['capital', 'risk', 'trades', 'entry', 'sl', 'tp', 'slPct', 'tpPct', 'slPips', 'tpPips'].forEach(k => $(k).addEventListener('input', render));
 ['cs', 'pip', 'step'].forEach(k => $(k).addEventListener('input', saveSpec));
 $('rate').addEventListener('input', () => { Store.set('rate:' + specOf($('sym').value).quote, $('rate').value); render(); });
-$('sym').addEventListener('change', () => { loadSpecFields(); render(); });
-$('resetSpec').addEventListener('click', () => { localStorage.removeItem('psc:spec:' + $('sym').value); loadSpecFields(); render(); toast('Defaults restored'); });
+$('sym').addEventListener('change', () => {
+  // Prices belong to the old instrument; keeping them would size a nonsense trade.
+  ['entry', 'sl', 'tp', 'slPips', 'tpPips'].forEach(k => { $(k).value = ''; $(k).dispatchEvent(new Event('input')); });
+  loadSpecFields(); render();
+});
+$('resetSpec').addEventListener('click', () => { localStorage.removeItem('psc:spec:' + $('sym').value); loadSpecFields(); render(); toast('Contract, pip and lot settings reset'); });
 $('refreshRates').addEventListener('click', async () => {
   const before = rates && rates.fetched;
   rates = await loadRates(true); render();
-  toast(!rates ? 'Rates unavailable' : rates.fetched !== before ? 'Rates updated' : `Could not refresh, using rates from ${rates.date}`);
+  toast(!rates ? 'Rates unavailable. Check your connection and try again.' : rates.fetched !== before ? 'Rates updated' : `Could not refresh, using rates from ${rates.date}`);
 });
 document.querySelectorAll('#modeSeg button').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; Store.set('fxMode', mode); syncMode(); render(); }));
 document.querySelectorAll('#dirSeg button').forEach(b => b.addEventListener('click', () => { side = b.dataset.d; Store.set('fxSide', side); syncMode(); render(); }));

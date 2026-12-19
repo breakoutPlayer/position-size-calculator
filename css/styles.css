@@ -5,8 +5,9 @@
   --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --bg: #f4f5f6; --card: #ffffff; --card-border: rgba(24, 27, 32, .09);
   --text: #1c1f24; --text2: #4a505a; --muted: #6b717c;
-  --accent: #17805f; --up: #23835a; --down: #c2414e; --input: #f8f9fa;
-  --ring: rgba(23, 128, 95, .28);
+  --accent: #147356; --up: #1b7049; --down: #b23643; --input: #f8f9fa;
+  --field-border: #878d97;
+  --ring: rgba(20, 115, 86, .28);
   --ease: cubic-bezier(.2, 0, 0, 1);
   color-scheme: light;
 }
@@ -14,6 +15,7 @@
   --bg: #131518; --card: #1a1d21; --card-border: rgba(232, 235, 240, .08);
   --text: #e8ebf0; --text2: #b4bac4; --muted: #8b929d;
   --accent: #5cc8a2; --up: #5cc493; --down: #ec7a82; --input: #16181c;
+  --field-border: #686f7a;
   --ring: rgba(92, 200, 162, .32);
   color-scheme: dark;
 }
@@ -41,7 +43,7 @@ a { color: var(--accent); }
 .tabs a { text-decoration: none; color: var(--muted); padding: 8px 16px; border-radius: 8px; font-weight: 500; font-size: .875rem;
   transition: color .15s var(--ease); }
 .tabs a:hover { color: var(--text); }
-.tabs a.active { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
+.tabs a.active { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--field-border); }
 .theme-ctl { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 .icon-btn { display: grid; place-items: center; background: var(--input); border: 1px solid var(--card-border); color: var(--text2);
   border-radius: 10px; width: 36px; height: 36px; cursor: pointer; font-size: 1rem;
@@ -64,10 +66,11 @@ main { max-width: 1180px; margin: 0 auto; padding: 32px 24px 48px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: .8125rem; color: var(--muted); font-weight: 500; }
 input, select {
   font: 400 1rem var(--mono); color: var(--text); background: var(--input);
-  border: 1px solid var(--card-border); border-radius: 10px; padding: 10px 12px; width: 100%;
+  border: 1px solid var(--field-border); border-radius: 10px; padding: 10px 12px; width: 100%;
   transition: border-color .15s var(--ease), box-shadow .15s var(--ease);
 }
-input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+input[aria-invalid="true"] { border-color: var(--down); }
+input:focus, select:focus { outline: 2px solid transparent; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
 select { font-family: var(--font); }
 .hint { font-size: .8125rem; color: var(--muted); margin: 12px 0 0; line-height: 1.5; }
 
@@ -75,7 +78,7 @@ select { font-family: var(--font); }
 .seg button { background: none; border: 0; color: var(--muted); padding: 6px 12px; border-radius: 8px; font: 500 .875rem var(--font); cursor: pointer;
   transition: color .15s var(--ease); }
 .seg button:hover { color: var(--text); }
-.seg button.on { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--card-border); }
+.seg button.on { background: var(--card); color: var(--text); box-shadow: 0 0 0 1px var(--field-border); }
 
 /* ===== Results ===== */
 .hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
@@ -142,12 +145,12 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
     border-radius: 16px; border: 1px solid var(--card-border); background: var(--card);
     box-shadow: 0 4px 16px rgba(0,0,0,.12);
     color: var(--text); font-family: var(--font); cursor: pointer; text-align: left;
-    transition: opacity .2s var(--ease);
+    transition: opacity .2s var(--ease), visibility .2s;
   }
   .mbar .k { font-size: .75rem; color: var(--muted); font-weight: 500; }
   .mbar .v { font: 500 1.25rem var(--mono); color: var(--text); }
   .mbar .v2 { font: 500 .875rem var(--mono); text-align: right; }
-  .mbar.hide { opacity: 0; pointer-events: none; }
+  .mbar.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .mbar.empty .v { font: 400 .875rem var(--font); color: var(--muted); }
   html { scroll-padding-bottom: 104px; } /* keep focused fields above the fixed bar */
   main { padding-bottom: 24px; }
@@ -163,6 +166,7 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 .levtable tr.min td { color: var(--accent); font-weight: 500; background: color-mix(in srgb, var(--accent) 8%, transparent); border-top-color: transparent; }
 .levtable tr.min td:first-child { border-radius: 8px 0 0 8px; } .levtable tr.min td:last-child { border-radius: 0 8px 8px 0; color: var(--accent); }
 .levtable tr.min + tr td { border-top-color: transparent; }
+.levtable thead td { border: 0; }
 
 /* Copy buttons inside the main result */
 .copy-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
@@ -194,4 +198,15 @@ footer { text-align: center; color: var(--muted); font-size: .8125rem; padding: 
 /* Related inputs sit side by side: capital|trades, risk %|$, entry on its own row, then SL|TP */
 .fields.pair { grid-template-columns: 1fr 1fr; align-items: end; }
 .trade > label:first-child { grid-column: 1 / -1; }
-.seg + .seg { margin-left: 8px; }
+.seg { margin-right: 8px; }
+@media (min-width: 641px) { html { scroll-padding-top: 80px; } } /* sticky nav must not cover focus */
+/* 44px touch targets. Last in the file so it wins over the base sizes. */
+@media (max-width: 640px) {
+  .seg button, .tabs a, .copy-chip { min-height: 44px; }
+  .tabs a { display: grid; place-items: center; }
+  summary { padding: 12px 0; }
+  details[open] summary { margin-bottom: 4px; }
+  .lev-more { min-height: 44px; }
+  .icon-btn, .paste-btn { width: 44px; height: 44px; }
+  .paste-wrap input { padding-right: 52px; min-height: 46px; }
+}

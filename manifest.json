@@ -1,7 +1,7 @@
 {
   "name": "Position Size Calculator",
   "short_name": "PosSizer",
-  "description": "Crypto, forex, gold, indices and oil position size calculator.",
+  "description": "Crypto, forex, gold, silver, indices and oil position size calculator.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

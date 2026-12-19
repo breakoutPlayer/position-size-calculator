@@ -57,17 +57,41 @@ function persistInputs(scope) {
   });
 }
 
-function toast(msg) {
+// Created up front so screen readers already watch it when the first message arrives.
+function toastEl() {
   let t = document.querySelector('.toast');
-  if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
-  t.textContent = msg; t.classList.add('show');
-  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600);
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  return t;
 }
+document.addEventListener('DOMContentLoaded', toastEl);
+function toast(msg) {
+  const t = toastEl();
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), msg.length > 25 ? 4000 : 1600);
+}
+
+// Rewrites only on change, so the live region does not repeat itself on every keystroke.
+function setAlerts(errors, warns) {
+  const el = document.getElementById('alerts');
+  const html = errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
+    (warns || []).map(w => `<div class="alert warn">${w}</div>`).join('');
+  if (el._h !== html) el.innerHTML = el._h = html;
+}
+
+// { inputId: isBad } -> aria-invalid, tied to the alert text.
+function markInvalid(rules) {
+  Object.entries(rules).forEach(([id, bad]) => {
+    const el = document.getElementById(id);
+    if (bad) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'alerts'); }
+    else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+  });
+}
+const filledNotPositive = (id) => { const v = num(id); return Number.isFinite(v) && !(v > 0); };
 async function copyText(text) {
   try { await navigator.clipboard.writeText(text); toast('Copied to clipboard'); }
   catch {
     const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
-    ta.select(); const ok = document.execCommand('copy'); ta.remove(); toast(ok ? 'Copied to clipboard' : 'Copy failed');
+    ta.select(); const ok = document.execCommand('copy'); ta.remove(); toast(ok ? 'Copied to clipboard' : 'Copy failed. Select the number and copy it.');
   }
 }
 
@@ -113,7 +137,7 @@ function initMobileBar(label, mainId, subIds) {
     const main = document.getElementById(mainId).textContent;
     const empty = main === '—';
     bar.classList.toggle('empty', empty);
-    bar.querySelector('.v').textContent = empty ? 'Enter entry & stop-loss' : main;
+    bar.querySelector('.v').textContent = empty ? (res.querySelector('.alert')?.textContent || 'Check inputs above') : main;
     bar.querySelector('.v2').innerHTML = empty ? '' : subIds.map(([k, id]) => `${k} ${document.getElementById(id).textContent}`).join('<br>');
   };
   new MutationObserver(sync).observe(res, { subtree: true, childList: true, characterData: true });
@@ -142,18 +166,20 @@ document.addEventListener('DOMContentLoaded', () => {
   ['entry', 'sl', 'tp'].forEach(id => {
     const input = document.getElementById(id);
     if (!input) return;
+    const name = input.closest('label').textContent.trim();
+    input.setAttribute('aria-label', name); // keeps the paste button out of the field's name
     const wrap = document.createElement('span');
     wrap.className = 'paste-wrap';
     input.replaceWith(wrap);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'paste-btn'; btn.title = btn.ariaLabel = 'Paste from clipboard';
+    btn.type = 'button'; btn.className = 'paste-btn'; btn.title = btn.ariaLabel = 'Paste ' + name.toLowerCase();
     btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>';
     btn.addEventListener('click', async () => {
       try {
         const v = parsePrice(await navigator.clipboard.readText());
-        if (!Number.isFinite(v)) return toast('Could not read a number from the clipboard');
+        if (!Number.isFinite(v)) return toast('No price found. Copy a number like 1.0850 (dot for decimals).');
         input.value = v; input.dispatchEvent(new Event('input', { bubbles: true }));
-      } catch { toast('Clipboard access denied'); }
+      } catch { toast('Clipboard blocked. Allow access or type the price.'); }
     });
     wrap.append(input, btn);
   });

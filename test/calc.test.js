@@ -36,4 +36,9 @@ assert(Math.abs(r.loss - 100) < 1e-6);
 const o = fx(`calcFx({ capital: 10000, risk: 1, trades: 1, entry: 150, sl: 149, rate: 0.007, mode: 'price' }, INSTRUMENTS[2])`);
 assert(o.warns.some(w => w.includes('saved JPY')));
 
+const bad = crypto('calcCrypto({ capital: 1000, risk: 500, trades: 1, entry: 100, sl: -5, fee: -1, qstep: 0.001 })');
+assert(bad.errors.includes('Entry and stop-loss must be above zero.'));
+assert(bad.errors.includes('Taker fee cannot be negative.'));
+assert(bad.warns.some(w => w.includes('above 100%')));
+
 console.log('ok');

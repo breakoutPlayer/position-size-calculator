@@ -15,13 +15,16 @@ function calcCrypto(i) {
   if (!(i.capital > 0)) errors.push('Capital must be above zero.');
   if (!(i.risk > 0)) errors.push('Risk % must be above zero.');
   if (!(i.trades >= 1)) errors.push('Number of trades must be at least 1.');
-  if (!(i.entry > 0) || !(i.sl > 0)) errors.push('Enter entry and stop-loss prices.');
-  else if (i.entry === i.sl) errors.push('Entry and stop-loss cannot be equal.');
+  if (i.fee < 0) errors.push('Taker fee cannot be negative.');
+  if (i.risk > 100) warns.push('Risk is above 100% of your capital.');
+  if (i.entry <= 0 || i.sl <= 0) errors.push('Entry and stop-loss must be above zero.');
+  else if (!(i.entry > 0 && i.sl > 0)) errors.push('Enter entry and stop-loss prices.');
+  else if (i.entry === i.sl) errors.push('Entry and stop-loss are equal. Change the stop-loss price.');
   if (errors.length) return { errors, warns };
 
   const dir = i.sl < i.entry ? 'long' : 'short';
   if (i.tp > 0 && (dir === 'long' ? i.tp <= i.entry : i.tp >= i.entry))
-    warns.push(`Take-profit is on the wrong side of entry for a ${dir}.`);
+    warns.push(`Take-profit is on the wrong side of entry for a ${dir}. Move it ${dir === 'long' ? 'above' : 'below'} the entry price.`);
 
   const fee = (i.fee || 0) / 100;
   const riskUsd = i.capital * i.risk / 100 / i.trades;
@@ -29,7 +32,7 @@ function calcCrypto(i) {
   const lossPerCoin = dist + fee * i.entry + fee * i.sl;        // price loss + entry fee + exit fee
   const rawQty = riskUsd / lossPerCoin;
   const qty = floorToStep(rawQty, i.qstep);
-  if (qty <= 0) errors.push('Position is smaller than the minimum quantity step. Increase risk or tighten stop.');
+  if (qty <= 0) errors.push('Position is smaller than the minimum quantity step. Increase risk % or use a tighter stop-loss.');
   if (errors.length) return { errors, warns };
 
   const pos = qty * i.entry;
@@ -63,11 +66,13 @@ function render() {
   }
   const r = calcCrypto(i);
   $('slHint').textContent = slMode === 'pct'
-    ? (Number.isFinite(i.sl) ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '') : 'Pick long or short, then enter the stop-loss % from entry.')
-    : 'Long or short is detected automatically from where your stop-loss sits.';
+    ? (Number.isFinite(i.sl) ? `Stop-loss price: ${+i.sl.toFixed(priceDp(i.entry) + 2)}` + (i.tp > 0 ? ` · Take-profit price: ${+i.tp.toFixed(priceDp(i.entry) + 2)}` : '') : 'Pick long or short, then enter the entry price and stop-loss % from entry.')
+    : 'Long or short is detected from where your stop-loss sits.';
+  if (slMode === 'pct') r.errors = r.errors.map(e => e === 'Enter entry and stop-loss prices.' ? 'Enter an entry price and a stop-loss % above 0 and below 100.' : e);
+  markInvalid({ capital: !(i.capital > 0), risk: !(i.risk > 0), trades: !(i.trades >= 1), fee: i.fee < 0,
+    entry: filledNotPositive('entry'), sl: filledNotPositive('sl'), slPct: filledNotPositive('slPct') || num('slPct') >= 100 });
   last = { i, r };
-  $('alerts').innerHTML = r.errors.map(e => `<div class="alert ${e.startsWith('Enter ') ? 'info' : 'err'}">${e}</div>`).join('') +
-    (r.warns || []).map(w => `<div class="alert warn">${w}</div>`).join('');
+  setAlerts(r.errors, r.warns);
   document.querySelectorAll('.copy-chip').forEach(b => b.disabled = r.errors.length > 0);
   if (r.errors.length) {
     ['qty', 'loss', 'profit'].forEach(k => $(k).textContent = '—');
@@ -79,7 +84,7 @@ function render() {
   $('qtySub').textContent = `${fmtUsd(r.pos)} position`;
   $('loss').textContent = '-' + fmtUsd(r.loss);
   $('profit').textContent = Number.isFinite(r.profit) ? '+' + fmtUsd(r.profit) : '—';
-  $('rr').textContent = Number.isFinite(r.rr) ? `R:R 1 : ${fmtNum(r.rr, 2)}` : 'add a TP';
+  $('rr').textContent = Number.isFinite(r.rr) ? `R:R before fees 1 : ${fmtNum(r.rr, 2)}` : 'Enter a valid take-profit for R:R';
   $('levWrap').hidden = false;
   $('levRows').innerHTML = r.levs.map((l, n) => {
     const extra = n > 4 && n < r.levs.length - 1 ? ' extra' : ''; // middle rows hide behind "Show all"
@@ -103,8 +108,8 @@ $('copyPos').addEventListener('click', () => {
 });
 
 function syncSlMode() {
-  document.querySelectorAll('#slModeSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === slMode));
-  document.querySelectorAll('#sideSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === side));
+  document.querySelectorAll('#slModeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.m === slMode); b.setAttribute('aria-pressed', b.dataset.m === slMode); });
+  document.querySelectorAll('#sideSeg button').forEach(b => { b.classList.toggle('on', b.dataset.d === side); b.setAttribute('aria-pressed', b.dataset.d === side); });
   $('sideSeg').hidden = slMode !== 'pct';
   document.querySelectorAll('.sl-price').forEach(el => el.hidden = slMode !== 'price');
   document.querySelectorAll('.sl-pct').forEach(el => el.hidden = slMode !== 'pct');

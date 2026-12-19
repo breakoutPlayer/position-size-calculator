@@ -9,13 +9,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=28">
-<script src="js/common.js?v=28"></script>
+<link rel="stylesheet" href="css/styles.css?v=29">
+<script src="js/common.js?v=29"></script>
 </head>
 <body>
 <nav class="nav">
   <div class="brand"><span class="logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16M4 7l-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z"/></svg></span> Position Sizer</div>
-  <div class="tabs"><a href="index.html" class="active">Crypto</a><a href="forex.html">Forex &amp; CFDs</a></div>
+  <div class="tabs"><a href="index.html" class="active" aria-current="page">Crypto</a><a href="forex.html">Forex &amp; CFDs</a></div>
   <div class="theme-ctl">
     <button class="icon-btn" id="modeBtn" aria-label="Toggle dark/light mode"></button>
   </div>
@@ -33,23 +33,23 @@
         <div class="fields pair">
           <label>Capital (USDT)<input id="capital" type="number" min="0" step="any" value="1000" data-save></label>
           <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" data-save></label>
-          <label>Risk (%)<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx">%</span></span></label>
+          <label>Risk (%)<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx" aria-hidden="true">%</span></span></label>
           <label>Risk ($)<input id="riskUsd" type="number" min="0" step="any"></label>
         </div>
         <p class="hint">Risk per trade = capital × risk % ÷ number of trades.</p>
       </div>
       <div class="card">
         <h2>Trade</h2>
-        <div class="seg" id="slModeSeg"><button data-m="price" class="on">SL as price</button><button data-m="pct">% from entry</button></div>
-        <div class="seg" id="sideSeg" hidden><button data-d="long" class="on">Buy / Long</button><button data-d="short">Sell / Short</button></div>
+        <div class="seg" id="slModeSeg" role="group" aria-label="Stop-loss input mode"><button data-m="price" class="on">Prices</button><button data-m="pct">SL / TP %</button></div>
+        <div class="seg" id="sideSeg" role="group" aria-label="Trade direction" hidden><button data-d="long" class="on">Buy / Long</button><button data-d="short">Sell / Short</button></div>
         <div class="fields pair trade">
           <label>Entry price<input id="entry" type="number" min="0" step="any" placeholder="65000" data-save></label>
           <label class="sl-price">Stop-loss price<input id="sl" type="number" min="0" step="any" placeholder="64000" data-save></label>
-          <label class="sl-pct" hidden>Stop-loss %<input id="slPct" type="number" min="0" step="any" placeholder="1.5" data-save></label>
+          <label class="sl-pct" hidden>Stop-loss % from entry<input id="slPct" type="number" min="0" step="any" placeholder="1.5" data-save></label>
           <label class="sl-price">Take-profit price<input id="tp" type="number" min="0" step="any" placeholder="optional" data-save></label>
-          <label class="sl-pct" hidden>Take-profit %<input id="tpPct" type="number" min="0" step="any" placeholder="optional" data-save></label>
+          <label class="sl-pct" hidden>Take-profit % from entry<input id="tpPct" type="number" min="0" step="any" placeholder="optional" data-save></label>
         </div>
-        <p class="hint" id="slHint">Long or short is detected automatically from where your stop-loss sits.</p>
+        <p class="hint" id="slHint">Long or short is detected from where your stop-loss sits.</p>
         <details style="margin-top:1rem">
           <summary>Fees &amp; rounding</summary>
           <div class="fields">
@@ -64,20 +64,20 @@
     <section>
       <div class="card">
         <h2>Result <span id="dir"></span></h2>
-        <div id="alerts"></div>
+        <div id="alerts" role="status"></div>
         <div class="hero">
-          <div class="stat main"><div class="k">Quantity (coins)</div><div class="v" id="qty">—</div><div class="s" id="qtySub"></div>
-            <div class="copy-row"><button class="copy-chip" id="copyQty" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy qty</button><button class="copy-chip" id="copyPos" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy $ position</button></div></div>
+          <div class="stat main"><div class="k">Quantity (coins)</div><div class="v" id="qty" aria-live="polite" aria-atomic="true">—</div><div class="s" id="qtySub"></div>
+            <div class="copy-row"><button class="copy-chip" id="copyQty" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy qty</button><button class="copy-chip" id="copyPos" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>Copy position ($)</button></div></div>
           <div class="stat"><div class="k">Loss at SL</div><div class="v down" id="loss">—</div><div class="s">incl. fees</div></div>
           <div class="stat"><div class="k">Profit at TP</div><div class="v up" id="profit">—</div><div class="s" id="rr"></div></div>
         </div>
         <div id="levWrap" hidden><h2 style="margin-top:1.25rem">Leverage &amp; margin</h2>
-        <table class="levtable"><thead><tr><th>Leverage</th><th>Margin</th><th></th></tr></thead><tbody id="levRows"></tbody></table><button type="button" id="levMore" class="lev-more" hidden>Show all leverages</button></div>
+        <table class="levtable" aria-label="Leverage and margin"><thead><tr><th>Leverage</th><th>Margin</th><td></td></tr></thead><tbody id="levRows"></tbody></table><button type="button" id="levMore" class="lev-more" hidden>Show all leverages</button></div>
       </div>
     </section>
   </div>
 </main>
 <footer>Estimates only. Exchange fees, funding and slippage can change real results. Not financial advice.</footer>
-<script src="js/crypto.js?v=28"></script>
+<script src="js/crypto.js?v=29"></script>
 </body>
 </html>
