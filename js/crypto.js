@@ -122,7 +122,6 @@ document.querySelectorAll('#sideSeg button').forEach(b => b.addEventListener('cl
 }));
 syncSlMode();
 
-persistInputs('crypto');
 ids.forEach(k => $(k).addEventListener('input', render));
 render();
 initMobileBar('Quantity', 'qty', [['Loss', 'loss'], ['Profit', 'profit']]);

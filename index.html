@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="css/styles.css?v=30">
-<script src="js/common.js?v=30"></script>
+<link rel="stylesheet" href="css/styles.css?v=31">
+<script src="js/common.js?v=31"></script>
 </head>
 <body>
 <nav class="nav">
@@ -31,9 +31,9 @@
       <div class="card">
         <h2>Account</h2>
         <div class="fields pair">
-          <label>Capital (USDT)<input id="capital" type="number" min="0" step="any" value="1000" data-save></label>
-          <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" data-save></label>
-          <label>Risk (%)<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" data-save><span class="sfx" aria-hidden="true">%</span></span></label>
+          <label>Capital (USDT)<input id="capital" type="number" min="0" step="any" value="1000" autocomplete="off"></label>
+          <label>Number of trades<input id="trades" type="number" min="1" step="1" value="1" autocomplete="off"></label>
+          <label>Risk (%)<span class="unit-wrap"><input id="risk" type="number" min="0" step="any" value="2" autocomplete="off"><span class="sfx" aria-hidden="true">%</span></span></label>
           <label>Risk ($)<input id="riskUsd" type="number" min="0" step="any"></label>
         </div>
         <p class="hint">Risk per trade = capital × risk % ÷ number of trades.</p>
@@ -43,18 +43,18 @@
         <div class="seg" id="slModeSeg" role="group" aria-label="Stop-loss input mode"><button data-m="price" class="on">Prices</button><button data-m="pct">SL / TP %</button></div>
         <div class="seg" id="sideSeg" role="group" aria-label="Trade direction" hidden><button data-d="long" class="on">Buy / Long</button><button data-d="short">Sell / Short</button></div>
         <div class="fields pair trade">
-          <label>Entry price<input id="entry" type="number" min="0" step="any" placeholder="65000" data-save></label>
-          <label class="sl-price">Stop-loss price<input id="sl" type="number" min="0" step="any" placeholder="64000" data-save></label>
-          <label class="sl-pct" hidden>Stop-loss % from entry<input id="slPct" type="number" min="0" step="any" placeholder="1.5" data-save></label>
-          <label class="sl-price">Take-profit price<input id="tp" type="number" min="0" step="any" placeholder="optional" data-save></label>
-          <label class="sl-pct" hidden>Take-profit % from entry<input id="tpPct" type="number" min="0" step="any" placeholder="optional" data-save></label>
+          <label>Entry price<input id="entry" type="number" min="0" step="any" placeholder="65000" autocomplete="off"></label>
+          <label class="sl-price">Stop-loss price<input id="sl" type="number" min="0" step="any" placeholder="64000" autocomplete="off"></label>
+          <label class="sl-pct" hidden>Stop-loss % from entry<input id="slPct" type="number" min="0" step="any" placeholder="1.5" autocomplete="off"></label>
+          <label class="sl-price">Take-profit price<input id="tp" type="number" min="0" step="any" placeholder="optional" autocomplete="off"></label>
+          <label class="sl-pct" hidden>Take-profit % from entry<input id="tpPct" type="number" min="0" step="any" placeholder="optional" autocomplete="off"></label>
         </div>
         <p class="hint" id="slHint">Long or short is detected from where your stop-loss sits.</p>
         <details style="margin-top:1rem">
           <summary>Fees &amp; rounding</summary>
           <div class="fields">
-            <label>Taker fee % (each side)<input id="fee" type="number" min="0" step="any" value="0.06" data-save></label>
-            <label>Qty step<input id="qstep" type="number" min="0" step="any" value="0.001" data-save></label>
+            <label>Taker fee % (each side)<input id="fee" type="number" min="0" step="any" value="0.06" autocomplete="off"></label>
+            <label>Qty step<input id="qstep" type="number" min="0" step="any" value="0.001" autocomplete="off"></label>
           </div>
           <p class="hint">Default: Bitunix futures taker 0.06% (maker 0.02%). Worst case assumed: taker on entry and on exit.</p>
         </details>
@@ -78,6 +78,6 @@
   </div>
 </main>
 <footer>Estimates only. Exchange fees, funding and slippage can change real results. Not financial advice.</footer>
-<script src="js/crypto.js?v=30"></script>
+<script src="js/crypto.js?v=31"></script>
 </body>
 </html>

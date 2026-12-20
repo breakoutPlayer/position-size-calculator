@@ -48,14 +48,8 @@ function fmtNum(v, d = 4) {
 // Sensible decimals for a price
 function priceDp(p) { return p >= 1000 ? 2 : p >= 10 ? 3 : p >= 1 ? 4 : 6; }
 
-// Save/restore all inputs with data-save inside a scope
-function persistInputs(scope) {
-  const saved = Store.get('inputs:' + scope, {});
-  document.querySelectorAll('[data-save]').forEach(el => {
-    if (saved[el.id] != null) el.value = saved[el.id];
-    el.addEventListener('input', () => { saved[el.id] = el.value; Store.set('inputs:' + scope, saved); });
-  });
-}
+// Inputs are not remembered; drop what earlier versions saved.
+try { ['psc:inputs:crypto', 'psc:inputs:forex'].forEach(k => localStorage.removeItem(k)); } catch {}
 
 // Created up front so screen readers already watch it when the first message arrives.
 function toastEl() {
@@ -142,7 +136,7 @@ function initMobileBar(label, mainId, subIds) {
   sync();
 }
 
-// Risk $ is another way to type Risk %: only the % is saved and calculated.
+// Risk $ is another way to type Risk %: only the % is calculated.
 document.addEventListener('DOMContentLoaded', () => {
   const [capital, risk, usd] = ['capital', 'risk', 'riskUsd'].map(id => document.getElementById(id));
   if (!usd) return;

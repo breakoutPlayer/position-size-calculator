@@ -160,8 +160,6 @@ $('copyLots').addEventListener('click', () => {
 });
 
 fillSymbols();
-persistInputs('forex');
-if (!INSTRUMENTS.some(x => x.s === $('sym').value)) $('sym').value = 'EURUSD';
 loadSpecFields(); syncMode();
 
 ['capital', 'risk', 'trades', 'entry', 'sl', 'tp', 'slPct', 'tpPct', 'slPips', 'tpPips'].forEach(k => $(k).addEventListener('input', render));
