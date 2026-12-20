@@ -122,10 +122,6 @@ function renderLadder(el, entry, sl, tp) {
 }
 
 document.addEventListener('DOMContentLoaded', initThemeControls);
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}
-
 // Mobile bottom bar: mirrors main result; tap scrolls to results; hides when results are visible.
 function initMobileBar(label, mainId, subIds) {
   const res = document.getElementById(mainId).closest('.card');

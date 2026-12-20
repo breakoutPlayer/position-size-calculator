@@ -1,21 +1,7 @@
-/* Offline cache. Bump VERSION when files change; keep ?v= in FILES equal to the HTML script/link tags. */
-const VERSION = 'psc-v30';
-const FILES = ['./', 'index.html', 'forex.html', 'css/styles.css?v=29', 'js/common.js?v=29', 'js/crypto.js?v=29',
-  'js/forex.js?v=29', 'js/instruments.js?v=29', 'js/rates.js?v=29', 'manifest.json', 'icons/icon.svg'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
-});
+/* The app no longer caches anything. This removes the old offline worker from browsers that installed it.
+   Keep the file: deleting it can leave the old worker running. */
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-// Network-first for same-origin files (fresh updates), cache fallback offline. Rate API is not cached here.
-self.addEventListener('fetch', e => {
-  const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(res => {
-    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); }
-    return res;
-  }).catch(() => caches.match(e.request)));
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('psc-')).map(k => caches.delete(k))))
+    .then(() => self.registration.unregister()));
 });

@@ -14,7 +14,7 @@ Free, static position sizing site (plain HTML/CSS/JS, no build) hosted on GitHub
 - Remembers your inputs, one-tap copy of qty, $ position (crypto) or lots (forex)
 - Lots/qty rounded down to step, showing actual risk after rounding
 - Live FX rates from [Frankfurter](https://frankfurter.dev) (free, no key) with manual override
-- Installable PWA, works offline
+- Installable as an app (needs a connection)
 
 ## Formulas
 **Crypto**
